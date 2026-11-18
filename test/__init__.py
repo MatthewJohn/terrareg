@@ -169,6 +169,7 @@ class BaseTest:
             conn.execute(db.provider_source.delete())
             conn.execute(db.provider_category.delete())
             conn.execute(db.session.delete())
+            conn.execute(db.api_key.delete())
             conn.execute(db.namespace.delete())
 
         with cls._patch_audit_event_creation():
