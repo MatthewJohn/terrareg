@@ -78,7 +78,7 @@ class ApiKey:
 
         with db.get_connection() as conn:
             return [
-                cls(id=row['id'])
+                cls(id=row._mapping['id'])
                 for row in conn.execute(select)
             ]
 
@@ -113,60 +113,60 @@ class ApiKey:
 
         with db.get_connection() as conn:
             for row in conn.execute(select):
-                candidate_hash = cls._generate_key_hash(api_key, row['key_salt'])
-                if hmac.compare_digest(candidate_hash, row['key_hash']):
-                    return cls(id=row['id'])
+                candidate_hash = cls._generate_key_hash(api_key, row._mapping['key_salt'])
+                if hmac.compare_digest(candidate_hash, row._mapping['key_hash']):
+                    return cls(id=row._mapping['id'])
         return None
 
     @property
     def pk(self) -> int:
         """Return DB ID for API key."""
-        return self._get_db_row()['id']
+        return self._get_db_row()._mapping['id']
 
     @property
     def name(self) -> str:
         """Return API key name."""
-        return self._get_db_row()['name']
+        return self._get_db_row()._mapping['name']
 
     @property
     def key_type(self) -> ApiKeyType:
         """Return API key type."""
-        return ApiKeyType(self._get_db_row()['key_type'])
+        return ApiKeyType(self._get_db_row()._mapping['key_type'])
 
     @property
     def key_prefix(self) -> str:
         """Return API key prefix."""
-        return self._get_db_row()['key_prefix']
+        return self._get_db_row()._mapping['key_prefix']
 
     @property
     def created_at(self) -> datetime.datetime:
         """Return API key creation timestamp."""
-        return self._get_db_row()['created_at']
+        return self._get_db_row()._mapping['created_at']
 
     @property
     def created_by(self) -> str:
         """Return API key creator."""
-        return self._get_db_row()['created_by']
+        return self._get_db_row()._mapping['created_by']
 
     @property
     def last_used_at(self) -> Optional[datetime.datetime]:
         """Return API key last usage timestamp."""
-        return self._get_db_row()['last_used_at']
+        return self._get_db_row()._mapping['last_used_at']
 
     @property
     def expires_at(self) -> Optional[datetime.datetime]:
         """Return API key expiry timestamp."""
-        return self._get_db_row()['expires_at']
+        return self._get_db_row()._mapping['expires_at']
 
     @property
     def is_active(self) -> bool:
         """Return whether API key is active."""
-        return self._get_db_row()['is_active']
+        return self._get_db_row()._mapping['is_active']
 
     @property
     def namespace(self) -> str:
         """Return optional namespace restriction for this API key."""
-        return self._get_db_row()['namespace']
+        return self._get_db_row()._mapping['namespace']
 
     def __init__(self, id):
         """Store member variable for ID."""

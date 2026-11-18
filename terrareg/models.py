@@ -774,7 +774,7 @@ class GitProvider:
             db.module_provider.c.git_provider_id == self.pk
         )
         with db.get_connection() as conn:
-            return conn.execute(select).fetchone()['count']
+            return conn.execute(select).fetchone()._mapping['count']
 
     def delete(self):
         """Delete git provider if it is not in use."""
