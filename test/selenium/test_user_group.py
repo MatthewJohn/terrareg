@@ -107,8 +107,7 @@ class TestUserGroup(SeleniumTest):
 
         # Ensure user group is displayed on page
         user_group_table = self.selenium_instance.find_element(By.ID, 'user-group-table')
-        user_table_rows = user_group_table.find_elements(By.TAG_NAME, 'tr')
-        assert f'UnittestUserGroup (Site admin: {"Yes" if is_site_admin else "No"})' in [r.text for r in user_table_rows]
+        self.assert_equals(lambda: f'UnittestUserGroup (Site admin: {"Yes" if is_site_admin else "No"})' in [r.text for r in user_group_table.find_elements(By.TAG_NAME, 'tr')], True)
 
     def test_add_user_group_permission(self, mock_create_audit_event):
         """Test adding user group permission"""
