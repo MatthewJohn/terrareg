@@ -100,7 +100,7 @@ def static_page_auth_required(f):
     return decorated_function
 
 def handle_terraform_get(f):
-    """Wrapper method to ensure user is authenticated, when required, to view static pages."""
+    """Wrapper method to handle Terraform direct HTTP download requests on static pages."""
     @wraps(f)
     def decorated_function(self, namespace, name, provider, version=None):
         # Check if used by terraform and return module download API
@@ -108,7 +108,7 @@ def handle_terraform_get(f):
             # Convert name 'latest' for version to None
             if version == 'latest':
                 version = None
-            return ApiModuleVersionDownload().get(namespace=namespace, name=name, provider=provider, version=version)
+            return ApiModuleVersionDownload().dispatch_request(namespace=namespace, name=name, provider=provider, version=version)
         return f(self, namespace=namespace, name=name, provider=provider, version=version)
 
     return decorated_function

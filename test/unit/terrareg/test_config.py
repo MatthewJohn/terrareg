@@ -232,6 +232,7 @@ class TestConfig:
         'DISABLE_ANALYTICS',
         'ALLOW_FORCEFUL_MODULE_PROVIDER_REDIRECT_DELETION',
         'ALLOW_UNAUTHENTICATED_ACCESS',
+        'ENABLE_PROMETHEUS_METRICS',
         'AUTO_GENERATE_GITHUB_ORGANISATION_NAMESPACES',
         'MODULE_VERSION_USE_GIT_COMMIT',
     ])
@@ -241,4 +242,15 @@ class TestConfig:
         # Check that input value generates the expected boolean value
         with unittest.mock.patch('os.environ', {config_name: test_value}):
             assert getattr(terrareg.config.Config(), config_name) is expected_value
+
+    @pytest.mark.parametrize('allow_unauthenticated_access,expected_value', [
+        (True, True),
+        (False, False),
+    ])
+    def test_enable_prometheus_metrics_defaults_to_allow_unauthenticated_access(self, allow_unauthenticated_access, expected_value):
+        """Test ENABLE_PROMETHEUS_METRICS defaults to the value of ALLOW_UNAUTHENTICATED_ACCESS when unset."""
+        self.register_checked_config('ENABLE_PROMETHEUS_METRICS')
+        with unittest.mock.patch('os.environ', {}), \
+                unittest.mock.patch('terrareg.config.Config.ALLOW_UNAUTHENTICATED_ACCESS', allow_unauthenticated_access):
+            assert terrareg.config.Config().ENABLE_PROMETHEUS_METRICS is expected_value
 

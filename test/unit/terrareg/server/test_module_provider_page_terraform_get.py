@@ -161,10 +161,43 @@ class TestModuleProviderPageTerraformDownload(TerraregUnitTest):
         assert res.status_code == 204
 
     @setup_test_data()
-    def test_unauthenticated(self, client, mock_models):
+    @pytest.mark.parametrize('namespace', [('moduledetails',), ('analytics__moduledetails')])
+    def test_unauthenticated(self, namespace, client, mock_models):
         """Test unauthenticated call to API"""
         # @TODO Test authentication from Terraform
         def call_endpoint():
-            return client.get('/v1/terrareg/modules/moduledetails/fullypopulated/testprovider/1.5.0?terraform-get=1')
-
+            return client.get(f'/v1/terrareg/modules/{namespace}/fullypopulated/testprovider/1.5.0?terraform-get=1')
         self._test_unauthenticated_read_api_endpoint_test(call_endpoint)
+
+    @pytest.mark.parametrize('version', ['2.4.1', 'latest', None])
+    @setup_test_data()
+    def test_unauthenticated_terraform_get_when_auth_required(self, version, client, mock_models, mock_record_module_version_download):
+        """Test that unauthenticated terraform-get requests are rejected when authentication is required."""
+
+        with unittest.mock.patch('terrareg.config.Config.ANALYTICS_AUTH_KEYS', ['analytics-auth-token:dev']), \
+                unittest.mock.patch('terrareg.config.Config.IGNORE_ANALYTICS_TOKEN_AUTH_KEYS', ['ignore-analytics-token']), \
+                unittest.mock.patch('terrareg.config.Config.INTERNAL_EXTRACTION_ANALYTICS_TOKEN', 'internal-extraction-token'), \
+                unittest.mock.patch('terrareg.config.Config.ALLOW_UNAUTHENTICATED_ACCESS', False), \
+                unittest.mock.patch('terrareg.config.Config.TERRAFORM_PRESIGNED_URL_SECRET', 'test'):
+            res = client.get(
+                f"/modules/test_token-name__testnamespace/testmodulename/testprovider{f'/{version}' if version else ''}?terraform-get=1",
+                headers={'X-Terraform-Version': 'TestTerraformVersion',
+                        'User-Agent': 'TestUserAgent'}
+            )
+
+        assert res.status_code == 401
+        assert b'analytics token' not in res.data.lower()
+        assert 'X-Terraform-Get' not in res.headers
+        AnalyticsEngine.record_module_version_download.assert_not_called()
+
+    @pytest.mark.parametrize('version', ['2.4.1', 'latest', None])
+    @setup_test_data()
+    def test_terraform_get_page_auth_required_redirects_anonymous_browser(self, version, client, mock_models, mock_record_module_version_download):
+        """Test that anonymous requests to the module page (without terraform-get) are redirected to login when auth is required."""
+
+        with unittest.mock.patch('terrareg.config.Config.ALLOW_UNAUTHENTICATED_ACCESS', False):
+            res = client.get(f"/modules/testnamespace/testmodulename/testprovider{f'/{version}' if version else ''}")
+
+        assert res.status_code == 302
+        assert res.headers['Location'] == '/login'
+        AnalyticsEngine.record_module_version_download.assert_not_called()
