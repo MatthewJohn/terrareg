@@ -363,6 +363,25 @@ When disabled, all SSO users will have global admin privileges.
 Default: `False`
 
 
+### ENABLE_PROMETHEUS_METRICS
+
+
+Whether the Prometheus metrics endpoint (/metrics) is enabled.
+
+Defaults to the value of `ALLOW_UNAUTHENTICATED_ACCESS`, so the
+endpoint is only served unauthenticated when unauthenticated access
+is permitted. Setting this config overrides that, hard-enabling or
+hard-disabling the endpoint regardless of `ALLOW_UNAUTHENTICATED_ACCESS`.
+
+WARNING: the endpoint discloses the complete catalogue of module
+providers (and analytics tokens for recorded downloads) to anyone who
+can access it. Do not enable it on instances where the module
+catalogue is considered private.
+
+
+Default: `None`
+
+
 ### ENABLE_SECURITY_SCANNING
 
 

@@ -788,6 +788,27 @@ class Config:
         return self.convert_boolean(os.environ.get("ALLOW_UNAUTHENTICATED_ACCESS", "True"))
 
     @property
+    def ENABLE_PROMETHEUS_METRICS(self):
+        """
+        Whether the Prometheus metrics endpoint (/metrics) is enabled.
+
+        Defaults to the value of `ALLOW_UNAUTHENTICATED_ACCESS`, so the
+        endpoint is only served unauthenticated when unauthenticated access
+        is permitted. Setting this config overrides that, hard-enabling or
+        hard-disabling the endpoint regardless of `ALLOW_UNAUTHENTICATED_ACCESS`.
+
+        WARNING: the endpoint discloses the complete catalogue of module
+        providers (and analytics tokens for recorded downloads) to anyone who
+        can access it. Do not enable it on instances where the module
+        catalogue is considered private.
+        """
+        value = os.environ.get('ENABLE_PROMETHEUS_METRICS')
+        if value is None:
+            return self.ALLOW_UNAUTHENTICATED_ACCESS
+
+        return self.convert_boolean(value)
+
+    @property
     def OPENID_CONNECT_LOGIN_TEXT(self):
         """
         Text for sign in button for OpenID Connect authentication
