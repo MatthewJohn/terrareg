@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.5.1](https://gitlab.dock.studio/pub/terrareg/compare/v4.5.0...v4.5.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **auth:** Fix information disclosure in prometheus metrics when unauthenticated access is disabled. ([e91aa21](https://gitlab.dock.studio/pub/terrareg/commit/e91aa219d8149aa3740a462cf7fce4f7bf85ec61)), closes [#589](https://gitlab.dock.studio/pub/terrareg/issues/589)
+* Fix authentication bypass in terraform-get varient of module download URL ([1779d2f](https://gitlab.dock.studio/pub/terrareg/commit/1779d2f2827eb3df223bd2eccf759ba692a71c25)), closes [#589](https://gitlab.dock.studio/pub/terrareg/issues/589)
+
 # [4.5.0](https://gitlab.dockstudios.co.uk/pub/terrareg/compare/v4.4.1...v4.5.0) (2026-11-17)
 
 
