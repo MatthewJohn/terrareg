@@ -5,5 +5,11 @@
   ],
   "lockFileMaintenance": {
     "enabled": true
-  }
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["poetry"],
+      "rangeStrategy": "update-lockfile"
+    }
+  ]
 }
